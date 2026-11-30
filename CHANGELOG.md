@@ -62,6 +62,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Kernel tests `Kernels/FP32/BatchNorm/{ChannelsFirst,ChannelsLast,NonDefaultEpsilon}` and `Kernels/FP32/Conv/Transpose_2D`, and unit tests `test_mul_layer.py` and `test_reduce_log_sum_exp_parser.py`
 - Siracusa L3-tiled kernel tests `Kernels/FP32/Slice/{StartStep2,NegativeStep}` (input larger than L2, non-zero starts on tiled axes, strided and reversed slices)
 - Siracusa tiled Pad2D kernel tests `Kernels/FP32/Pad2D/PaddingTail` and `Kernels/Integer/Pad/PaddingTail_2D` (L1 budgets that leave a tail tile made only of bottom padding) and the L3-tiled `Kernels/FP32/Pad2D/L3`
+- 8-core `Conv` of int8 or uint8 activations by int8 weights into int32 on PULPOpen (`PULP_Conv2d_s8_s8_s32_HWC`, `PULP_Conv2d_u8_s8_s32_HWC`), tiled like the fp32 conv; the Generic tests `Kernels/Integer/Conv/{Regular_2D,Regular_3x3,PW_2D}` now also run on Siracusa
 
 ### Changed
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints

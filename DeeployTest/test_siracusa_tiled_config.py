@@ -62,6 +62,9 @@ L2_SINGLEBUFFER_KERNELS = {
     "Kernels/Integer/Conv/Regular_2D_RQ": [8000, 6000, 4000],
     "Kernels/Integer/Conv/DW_2D_RQ": [2561],
     "Kernels/Integer/Conv/StriddedPadded_2D_RQ": [600],
+    "Kernels/Integer/Conv/Regular_2D": [3000],
+    "Kernels/Integer/Conv/Regular_3x3": [4000],
+    "Kernels/Integer/Conv/PW_2D": [32000],
     "Kernels/Integer/GEMM/Batch_RQ": [20000],
     "Kernels/Integer/Hardswish/Regular_RQ": [750],
     "Kernels/Integer/Pad/PaddingTail_2D": [1470, 500],
@@ -69,6 +72,8 @@ L2_SINGLEBUFFER_KERNELS = {
 }
 
 L2_DOUBLEBUFFER_KERNELS = {
+    "Kernels/Integer/Conv/Regular_3x3": [8000],
+    "Kernels/Integer/Conv/PW_2D": [64000],
     "Kernels/FP32/ReLU": [20],
     "Kernels/FP32/Softmax/Regular": [8000],
     "Kernels/FP32/Conv/DW_2D_Bias": [10000],

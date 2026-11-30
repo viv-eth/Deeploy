@@ -72,6 +72,9 @@ KERNEL_TESTS = [
     "Models/Transformer_DeepQuant",
     "Kernels/Integer/Conv/Regular_2D_RQ",
     "Kernels/Integer/Conv/DW_2D_RQ",
+    "Kernels/Integer/Conv/Regular_2D",
+    "Kernels/Integer/Conv/Regular_3x3",
+    "Kernels/Integer/Conv/PW_2D",
     "Kernels/Integer/Hardswish/Regular_RQ",
     "Kernels/Integer/TrueIntegerDiv",
 ]
