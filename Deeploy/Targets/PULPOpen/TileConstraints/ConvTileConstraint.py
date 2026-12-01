@@ -178,17 +178,19 @@ class RQConv2DTileConstraint(TileConstraint):
 
         pads = operatorRepresentation['pads']
         strides = operatorRepresentation['strides']
+        outerCube = Conv2DTileConstraint.enclosingCube(absoluteOutputCubes)
 
-        for cube in outputCubes:
+        for idx, cube in enumerate(outputCubes):
             (BatchOffset, HOffset, WOffset, COffset) = cube.offset
             (BatchSize, HSize, WSize, CSize) = cube.dims
 
-            InCube, padding_tuple = Conv2DTileConstraint.computeInputCube(
+            InCube, padding_tuple = Conv2DTileConstraint.computeTileInputCube(
                 kernelShape = (weightH, weightW),
                 pads = pads,
                 strides = strides,
                 inputCSize = weightC,
-                outputCube = cube,
+                outputCube = absoluteOutputCubes[idx],
+                outerOutputCube = outerCube,
                 inputDims = ctxt.lookup(varIn).shape,
                 outputDims = ctxt.lookup(varOut).shape,
             )
@@ -458,6 +460,40 @@ class Conv2DTileConstraint(TileConstraint):
 
         return InCube, (tilePadLeft, tilePadRight, tilePadTop, tilePadBottom)
 
+    @staticmethod
+    def enclosingCube(absoluteOutputCubes: List[AbsoluteHyperRectangle]) -> HyperRectangle:
+        """Absolute output cube of the outer tile that the given tiles split."""
+        first = absoluteOutputCubes[0]
+        offset = tuple(a - r for a, r in zip(first.absoluteOffset, first.rectangle.offset))
+        dims = tuple(
+            max(cube.rectangle.offset[i] + cube.rectangle.dims[i]
+                for cube in absoluteOutputCubes)
+            for i in range(len(offset)))
+        return HyperRectangle(offset, dims)
+
+    @staticmethod
+    def computeTileInputCube(
+        kernelShape: Tuple[int, int],
+        pads: Tuple[int, int, int, int],
+        strides: Tuple[int, int],
+        inputCSize: int,
+        outputCube: AbsoluteHyperRectangle,
+        outerOutputCube: HyperRectangle,
+        outputDims: Tuple[int, int, int],
+        inputDims: Tuple[int, int, int],
+    ) -> Tuple[HyperRectangle, Tuple[int, int, int, int]]:
+        """Input cube of an output tile, relative to and clamped to the input cube of its outer tile."""
+        absoluteCube = HyperRectangle(outputCube.absoluteOffset, outputCube.rectangle.dims)
+        inCube, padding = Conv2DTileConstraint.computeInputCube(kernelShape, pads, strides, inputCSize, absoluteCube,
+                                                                outputDims, inputDims)
+        outerInCube, _ = Conv2DTileConstraint.computeInputCube(kernelShape, pads, strides, inputCSize, outerOutputCube,
+                                                               outputDims, inputDims)
+        offset = tuple(i - o for i, o in zip(inCube.offset, outerInCube.offset))
+        dims = tuple(
+            min(d, outerOffset + outerDim - inOffset) for d, inOffset, outerOffset, outerDim in zip(
+                inCube.dims, inCube.offset, outerInCube.offset, outerInCube.dims))
+        return HyperRectangle(offset, dims), padding
+
     @classmethod
     def serializeTilingSolution(
             cls, tilingSolution: NodeMemoryConstraint, absoluteOutputCubes: List[AbsoluteHyperRectangle],
@@ -526,6 +562,8 @@ class Conv2DTileConstraint(TileConstraint):
         pads = operatorRepresentation['pads']
         strides = operatorRepresentation['strides']
 
+        outerCube = Conv2DTileConstraint.enclosingCube(absoluteOutputCubes)
+
         # Iterate throught the cubes in which the output will be split for tiling
         for idx, cube in enumerate(outputCubes):
             # Obtain current cube offsets and dimensions
@@ -533,15 +571,14 @@ class Conv2DTileConstraint(TileConstraint):
             (_, HSize, WSize, CSize) = cube.dims
 
             # Compute input cube
-            InCube, padding_tuple = Conv2DTileConstraint.computeInputCube(
-                kernelShape = (weightH, weightW),
-                pads = pads,
-                strides = strides,
-                inputCSize = weightCin * group,
-                outputCube = cube,
-                inputDims = ctxt.lookup(varIn).shape,
-                outputDims = ctxt.lookup(varOut).shape,
-                outputAbsoluteOffsets = absoluteOutputCubes[idx].absoluteOffset)
+            InCube, padding_tuple = Conv2DTileConstraint.computeTileInputCube(kernelShape = (weightH, weightW),
+                                                                              pads = pads,
+                                                                              strides = strides,
+                                                                              inputCSize = weightCin * group,
+                                                                              outputCube = absoluteOutputCubes[idx],
+                                                                              outerOutputCube = outerCube,
+                                                                              inputDims = ctxt.lookup(varIn).shape,
+                                                                              outputDims = ctxt.lookup(varOut).shape)
 
             # Extract individual padding
             padding_left, padding_right, padding_top, padding_bottom = padding_tuple

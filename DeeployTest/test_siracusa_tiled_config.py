@@ -161,6 +161,7 @@ L2_DOUBLEBUFFER_MODELS = {
 }
 
 L3_SINGLEBUFFER_MODELS = {
+    "Kernels/Integer/Conv/StriddedPadded_2D_RQ": [600],
     "Models/CNN_Linear2": [45000, 30000, 16000],
     "Models/miniMobileNet": [60000, 12000, 6000],
     "Models/miniMobileNetv2": [60000, 16000, 12000, 8000],
@@ -178,6 +179,7 @@ L3_SINGLEBUFFER_MODELS = {
 }
 
 L3_DOUBLEBUFFER_MODELS = {
+    "Kernels/Integer/Conv/StriddedPadded_2D_RQ": [1200],
     "Models/CNN_Linear2": [60000, 45000, 30000],
     "Models/miniMobileNet": [60000, 24000, 12000, 6000],
     "Models/miniMobileNetv2": [60000, 32000, 24000, 16000],

@@ -124,6 +124,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Fix GAP9 board tests with `--defaultMemLevel L3` reading garbage inputs: place all gapy `--flash-property` options before the positional subcommand and use `image flash run` so the readfs partition (input hex files) is flashed to the device
 - Fix Deeploy 101 tutorial errors: `--profileTiling` usage and the moved intrinsics inventory path
 - Fix `ConvTranspose` layer: output buffer shape computation.
+- Tiled PULPOpen convolutions with tensors in L3: the input window of an L1 tile was computed relative to the whole tensor instead of its L2 tile, so a conv with stride or padding read rows and columns its L2 tile does not hold. `Kernels/Integer/Conv/StriddedPadded_2D_RQ` now also runs from L3
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.
