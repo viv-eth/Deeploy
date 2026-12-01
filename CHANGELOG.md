@@ -124,6 +124,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - Fix GAP9 board tests with `--defaultMemLevel L3` reading garbage inputs: place all gapy `--flash-property` options before the positional subcommand and use `image flash run` so the readfs partition (input hex files) is flashed to the device
 - Fix Deeploy 101 tutorial errors: `--profileTiling` usage and the moved intrinsics inventory path
 - Fix `ConvTranspose` layer: output buffer shape computation.
+- Tiling with tensors in L3: every buffer of the intermediate memory level (L2) is rounded up to a word and followed by one free word. GVSoC's uDMA writes HyperBus reads to L2 in whole 32-bit words from each row's start, so a row whose length is not a multiple of 4 bytes wrote up to 3 stale bytes into the next buffer.
 
 ### Removed
 - removed experimental `enable3x3` flag, from Neureka Engine. Now, 3x3 mode is enabled by default.

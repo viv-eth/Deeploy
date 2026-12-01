@@ -365,6 +365,20 @@ class Tiler():
 
         return ctxt
 
+    def _copySlack(self, memoryLevel: str) -> int:
+        """Free bytes after each intermediate-level buffer: GVSoC's uDMA writes L3 reads to L2 in whole words."""
+        level = self.memoryHierarchy.memoryLevels.get(memoryLevel)
+        if level is None or len(level.neighbourNames) < 2:
+            return 0
+        return MemoryScheduler.byteAlignment
+
+    @staticmethod
+    def _padSize(size: float, slack: int) -> float:
+        if slack == 0:
+            return size
+        alignment = MemoryScheduler.byteAlignment
+        return -(-int(size) // alignment) * alignment + slack
+
     def minimalloc(self, memoryMap, ctxt, nodeMemoryConstraint, capacity: int, memoryLevel: str):
         """Perform memory allocation using the MiniMalloc external tool.
 
@@ -402,6 +416,8 @@ class Tiler():
         environment variable to be set to the installation directory.
         """
 
+        slack = self._copySlack(memoryLevel)
+
         with open(f"{self._minimalloc_input}.csv", mode = "w", newline = "") as file:
             writer = csv.writer(file, lineterminator = "\n")
             writer.writerow(["id", "lower", "upper", "size"])
@@ -412,16 +428,19 @@ class Tiler():
                     _bufferSize = _buffer.size if isinstance(
                         _buffer,
                         TransientBuffer) else np.prod(_buffer.shape) * (_buffer._type.referencedType.typeWidth / 8)
+                    _bufferSize = self._padSize(_bufferSize, slack)
                 else:
                     if isinstance(_buffer, TransientBuffer):
-                        _bufferSize = nodeMemoryConstraint.tensorMemoryConstraints[
-                            memoryBlock.name].memoryConstraints[memoryLevel].size
+                        _bufferSize = self._padSize(
+                            nodeMemoryConstraint.tensorMemoryConstraints[
+                                memoryBlock.name].memoryConstraints[memoryLevel].size, slack)
                     else:
-                        _bufferSize = nodeMemoryConstraint.tensorMemoryConstraints[
-                            memoryBlock.name].memoryConstraints[memoryLevel].size * (
-                                _buffer._type.referencedType.typeWidth /
-                                8) * nodeMemoryConstraint.tensorMemoryConstraints[
-                                    memoryBlock.name].memoryConstraints[memoryLevel].multiBufferCoefficient
+                        _bufferSize = self._padSize(
+                            nodeMemoryConstraint.tensorMemoryConstraints[
+                                memoryBlock.name].memoryConstraints[memoryLevel].size *
+                            (_buffer._type.referencedType.typeWidth / 8),
+                            slack) * nodeMemoryConstraint.tensorMemoryConstraints[
+                                memoryBlock.name].memoryConstraints[memoryLevel].multiBufferCoefficient
 
                 writer.writerow([
                     memoryBlock.name,
