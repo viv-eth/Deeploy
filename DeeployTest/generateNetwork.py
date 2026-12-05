@@ -135,9 +135,11 @@ def generateNetwork(args):
 
     log.debug(f"Deployer: {deployer}")
 
+    # DeepQuant's integer exports state their requantisation exactly; only older test networks need the emulation
+    fromDeepQuant = any(node.op == "RequantShift" and node.domain == "deeploy" for node in graph.nodes)
     if not isinstance(
             platform, CMSISPlatform
-    ) and not "CNN_Linear1" in args.dir and not "GEMM/Regular_RQPerRow" in args.dir and not "MatMul/Regular_RQ" in args.dir:
+    ) and not fromDeepQuant and not "CNN_Linear1" in args.dir and not "GEMM/Regular_RQPerRow" in args.dir and not "MatMul/Regular_RQ" in args.dir:
         deployer.loweringOptimizer.passes.insert(0, EmulateCMSISRequantPass())
 
     verbosityCfg = _NoVerbosity
