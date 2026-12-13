@@ -82,6 +82,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - import-linter checks in pre-commit: tier 1 never imports `deeploy.stdlib`; `deeploy.stdlib`, the targets and the test harness import core only through the public packages; no other platform imports `deeploy.targets.generic`.
 
 ### Changed
+- Update GVSoC to its main branch of 2026-12-11 (`0a910c0`), where Siracusa runs on GVSoC's new core and IO models. Networks in L2 take 4 to 6% more cycles, runs tiled from L3 2 to 4% fewer.
 - Refactor the topology optimization pass `NeurekaReshapePointwiseConvolutionPass` and Neureka's Tile constraints
 - `aie.dialects` API: move `link_with` from `aie_d.core()` to `aie_d.external_func()` (mlir-aie v1.3.2)
 - Decouple XDNA requirements (`requirements-xdna.txt`) from base dev requirements
@@ -130,6 +131,7 @@ This file contains the changelog for the Deeploy project. The changelog is divid
 - `deeploy.tiling` internals reorganized into `constraints/`, `codegen/`, `schedule.py` (from `tiling_codegen.py`) and `tiler.py` (from `tiler_extension.py`)
 
 ### Fixed
+- Wrong outputs when tiling from L3 on Siracusa: the uDMA of the old GVSoC wrote each L3-to-L2 row in whole 32-bit words and overwrote up to 3 bytes after the row. The new GVSoC writes only the valid bytes, and CI now runs `Kernels/Integer/MatMul/Regular` from L3 with 16000 bytes of L1, which failed before.
 - Reject non-finite outputs in the PULPOpen/Siracusa floating-point test comparison.
 - Preserve dynamic biases in MatMul/Add fusion and avoid fusing shapes or shared outputs incompatible with Gemm.
 - Restore PULPOpen floating-point Slice tiling with per-tile dimensions and local indices, including strided and reversed slices.

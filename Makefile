@@ -51,7 +51,7 @@ MEMPOOL_COMMIT_HASH ?= affd45d94e05e375a6966af6a762deeb182a7bd6
 SNITCH_COMMIT_HASH ?= e02cc9e3f24b92d4607455d5345caba3eb6273b2
 # Head of the bowwang-dev/softhier-deeploy branch (2026-07-31); pinned so toolchain/softhier_gvsoc_core.patch applies.
 SOFTHIER_COMMIT_HASH ?= 99b60c3b367673c05c970e7db60b1e69bdbfaf49
-GVSOC_COMMIT_HASH ?= edfcd8398840ceb1e151711befa06678b05f06a0
+GVSOC_COMMIT_HASH ?= 0a910c05ddd0d0078ace0773be6fa35cb6b01a96
 MINIMALLOC_COMMMIT_HASH ?= e9eaf54094025e1c246f9ec231b905f8ef42a29d
 CHIMERA_SDK_COMMIT_HASH ?= b2392f6efcff75c03f4c65eaf3e12104442b22ea
 # chimera-sdk fetches picolibc at `main`. Here, we pin it for reproducible image builds
@@ -473,10 +473,12 @@ ${TOOLCHAIN_DIR}/gvsoc:
 	git clone https://github.com/gvsoc/gvsoc.git && \
 	cd ${TOOLCHAIN_DIR}/gvsoc && git checkout ${GVSOC_COMMIT_HASH} && \
 	git submodule update --init --recursive && \
-	pip install -r core/requirements.txt && pip install -r gapy/requirements.txt
+	pip install -r core/requirements.txt && pip install -r gapy/requirements.txt && \
+	pip install -r gvrun/requirements.txt && pip install -r config_tree/requirements.txt
 
 ${GVSOC_INSTALL_DIR}: ${TOOLCHAIN_DIR}/gvsoc
 	cd ${TOOLCHAIN_DIR}/gvsoc && \
+	 PATH=${GVSOC_INSTALL_DIR}/bin:${PATH} \
 	 XTENSOR_INSTALL_DIR=${XTENSOR_INSTALL_DIR}/include XTL_INSTALL_DIR=${XTL_INSTALL_DIR}/include XSIMD_INSTALL_DIR=${XSIMD_INSTALL_DIR}/include make all TARGETS="pulp.snitch.snitch_cluster_single siracusa chimera" build INSTALLDIR=${GVSOC_INSTALL_DIR}
 
 gvsoc: ${GVSOC_INSTALL_DIR}
